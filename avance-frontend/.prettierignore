@@ -1,0 +1,15 @@
+node_modules/
+frontend/dist/
+respaldo-sgeu-completo/
+base-de-datos/local/
+documentacion/referencias/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.docx
+*.pptx
+*.pod

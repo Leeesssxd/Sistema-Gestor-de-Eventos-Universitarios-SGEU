@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" stroke="#8494CA" stroke-opacity=".12"/></pattern>
+    <linearGradient id="face" x1="390" y1="170" x2="890" y2="590" gradientUnits="userSpaceOnUse"><stop stop-color="#B8C8FF"/><stop offset="1" stop-color="#4D67C0"/></linearGradient>
+    <linearGradient id="edge" x1="380" y1="360" x2="790" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#D7F479"/><stop offset="1" stop-color="#A9CE47"/></linearGradient>
+    <clipPath id="box"><path d="M410 210L705 115L960 285L665 380Z"/></clipPath>
+  </defs>
+  <path fill="#14234F" d="M0 0H1200V720H0Z"/>
+  <path fill="url(#grid)" d="M0 0H1200V720H0Z"/>
+  <circle cx="1190" cy="-45" r="260" stroke="#6478BD" stroke-width="2"/>
+  <circle cx="1190" cy="-45" r="300" stroke="#6478BD" stroke-opacity=".45"/>
+  <path d="M96 103H240M96 103V247" stroke="#B8C8FF" stroke-width="3"/>
+  <path d="M1104 617H960M1104 617V473" stroke="#B8C8FF" stroke-width="3"/>
+  <path d="M410 210L705 115L960 285L665 380Z" fill="#40579C" stroke="#C0CEFF" stroke-width="2"/>
+  <path d="M410 210V455L665 625V380Z" fill="url(#face)" stroke="#C0CEFF" stroke-width="2"/>
+  <path d="M665 380L960 285V530L665 625Z" fill="#243C8F" stroke="#C0CEFF" stroke-width="2"/>
+  <g stroke="#C0CEFF" stroke-width="1.2" opacity=".65">
+    <path d="M459 194L714 364M508 178L763 348M557 163L812 333M606 147L861 317M655 131L910 301"/>
+    <path d="M452 238L747 143M495 267L790 172M537 295L832 200M580 323L875 228M622 352L917 257"/>
+    <path d="M452 238V483M495 267V512M537 295V540M580 323V568M622 352V597"/>
+    <path d="M410 251L665 421M410 292L665 462M410 333L665 503M410 374L665 544M410 415L665 585"/>
+    <path d="M714 364V609M763 348V593M812 333V578M861 317V562M910 301V546"/>
+    <path d="M665 421L960 326M665 462L960 367M665 503L960 408M665 544L960 449M665 585L960 490"/>
+  </g>
+  <path d="M289 456L413 415L536 497L412 537Z" fill="url(#edge)"/>
+  <path d="M289 456V560L412 642V537Z" fill="#A7C74E"/>
+  <path d="M412 537L536 497V601L412 642Z" fill="#D7F479"/>
+  <path d="M157 340L221 320L272 354L208 375Z" stroke="#D7F479" stroke-width="2"/>
+  <path d="M157 340V399L208 433V375M208 433L272 412V354" stroke="#D7F479" stroke-width="2"/>
+  <circle cx="1029" cy="162" r="8" fill="#D7F479"/>
+  <circle cx="326" cy="185" r="5" fill="#B8C8FF"/>
+</svg>

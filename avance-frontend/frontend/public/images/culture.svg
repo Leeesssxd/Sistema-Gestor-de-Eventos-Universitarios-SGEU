@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <pattern id="stripes" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V20" stroke="#243C8F" stroke-width="8"/></pattern>
+    <clipPath id="canvas"><path d="M0 0H1200V720H0Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#canvas)">
+    <path fill="#F1EDE2" d="M0 0H1200V720H0Z"/>
+    <path d="M108 80H442V414H108Z" fill="#C8C4ED"/>
+    <path d="M108 414A334 334 0 01442 80V414Z" fill="#243C8F"/>
+    <circle cx="276" cy="247" r="74" fill="#F1EDE2"/>
+    <path d="M490 80H842V414H490Z" fill="#E6AC8E"/>
+    <path d="M490 80H842L490 414Z" fill="#14234F"/>
+    <path d="M667 80L842 247L667 414L490 247Z" fill="#D9EFA6"/>
+    <circle cx="667" cy="247" r="65" fill="#243C8F"/>
+    <path d="M890 80H1105V630H890Z" fill="#243C8F"/>
+    <path d="M890 80H1105V630H890Z" fill="url(#stripes)"/>
+    <path d="M890 80H1105V300L890 515Z" fill="#C8C4ED"/>
+    <path d="M108 462H442V630H108Z" fill="#D9EFA6"/>
+    <path d="M108 630A84 84 0 01276 630A84 84 0 01442 630Z" fill="#243C8F"/>
+    <path d="M108 462A84 84 0 00276 462A84 84 0 00442 462Z" fill="#243C8F"/>
+    <path d="M490 462H842V630H490Z" fill="#C8C4ED"/>
+    <text x="512" y="573" fill="#14234F" font-family="Arial,Helvetica,sans-serif" font-size="80" font-weight="800" letter-spacing="-4">CREA.</text>
+  </g>
+</svg>

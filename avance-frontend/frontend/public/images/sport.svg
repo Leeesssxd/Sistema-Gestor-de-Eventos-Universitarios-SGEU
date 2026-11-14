@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <defs><clipPath id="canvas"><path d="M0 0H1200V720H0Z"/></clipPath><clipPath id="ball"><circle cx="809" cy="366" r="153"/></clipPath></defs>
+  <g clip-path="url(#canvas)">
+    <path fill="#D9EFA6" d="M0 0H1200V720H0Z"/>
+    <path d="M-110 118L786 -205L1350 491L454 814Z" fill="#243C8F"/>
+    <g stroke="#B8C8FF" stroke-width="3">
+      <path d="M21 149L745 -112L1219 473L495 734Z"/>
+      <path d="M386 18L858 604"/>
+      <ellipse cx="625" cy="312" rx="139" ry="104" transform="rotate(-20 625 312)"/>
+      <path d="M21 149L188 89L342 279L175 339M1219 473L1052 533L898 343L1065 283"/>
+      <path d="M157 100L275 246L142 294M1080 523L962 377L1095 329"/>
+      <path d="M176 112C460 10 692 298 411 401M1064 511C780 613 548 325 829 222"/>
+    </g>
+    <circle cx="809" cy="385" r="161" fill="#14234F" fill-opacity=".3"/>
+    <circle cx="809" cy="366" r="153" fill="#C8C4ED"/>
+    <g clip-path="url(#ball)" stroke="#14234F" stroke-width="5">
+      <path d="M665 423L952 308M752 215L866 518"/>
+      <path d="M670 250C919 190 1070 453 910 520M690 528C823 321 785 220 744 205"/>
+    </g>
+    <path d="M130 529L216 497M151 578L237 546M173 627L259 595" stroke="#F1EDE2" stroke-width="18"/>
+    <path d="M1029 96L1087 74M1051 154L1109 132" stroke="#243C8F" stroke-width="12"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" fill="none">
+  <defs><clipPath id="canvas"><path d="M0 0H1200V720H0Z"/></clipPath></defs>
+  <g clip-path="url(#canvas)">
+    <path fill="#243C8F" d="M0 0H1200V720H0Z"/>
+    <g stroke="#A8BAF5" stroke-width="2" opacity=".65">
+      <circle cx="1060" cy="395" r="135"/><circle cx="1060" cy="395" r="174"/><circle cx="1060" cy="395" r="213"/><circle cx="1060" cy="395" r="252"/><circle cx="1060" cy="395" r="291"/><circle cx="1060" cy="395" r="330"/><circle cx="1060" cy="395" r="369"/><circle cx="1060" cy="395" r="408"/>
+    </g>
+    <circle cx="1060" cy="395" r="96" fill="#D7F479"/>
+    <path d="M1036 345V445L1107 395Z" fill="#243C8F"/>
+    <path d="M78 102H538" stroke="#D5DEFF" stroke-width="2"/>
+    <text x="75" y="244" fill="#F5F3EB" font-family="Arial,Helvetica,sans-serif" font-size="111" font-weight="800" letter-spacing="-6">FUTURO</text>
+    <text x="81" y="344" fill="#F5F3EB" font-family="Arial,Helvetica,sans-serif" font-size="68" font-weight="700" letter-spacing="-3">EN</text>
+    <text x="75" y="456" fill="#F5F3EB" font-family="Arial,Helvetica,sans-serif" font-size="87" font-weight="800" letter-spacing="-4">CONSTRUC-</text>
+    <text x="75" y="556" fill="#F5F3EB" font-family="Arial,Helvetica,sans-serif" font-size="111" font-weight="800" letter-spacing="-6">CIÓN.</text>
+    <path d="M82 617H538" stroke="#D5DEFF" stroke-width="2"/>
+    <path d="M634 76H690V132M690 76L627 139" stroke="#D7F479" stroke-width="10"/>
+  </g>
+</svg>

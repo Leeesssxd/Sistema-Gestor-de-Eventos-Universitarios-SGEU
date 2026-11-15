@@ -1,22 +1,29 @@
 # SGEU — Sistema Gestor de Eventos Universitarios
 
-Módulo académico de Gestión de Eventos del Instituto Tecnológico de Morelia. La interfaz permite consultar eventos, gestionar actividades y administrar el catálogo según el perfil que inicia sesión.
+SGEU es un proyecto académico del Instituto Tecnológico de Morelia. El módulo de Gestión de Eventos permite a estudiantes consultar el catálogo, al personal autorizado organizar actividades y a administradores gestionar usuarios, categorías y permisos.
 
-## Ejecutar el proyecto
+## Primer recorrido
 
-Con Node.js 20.19+ o 22.12+, desde la raíz del repositorio:
+Para explorar la interfaz con datos de ejemplo, se necesitan Git, Node.js 22.12 o posterior y npm. Ejecuta estos comandos desde la carpeta donde quieras clonar el proyecto:
 
 ```bash
-cd avance-frontend
+git clone https://github.com/Leeesssxd/Sistema-Gestor-de-Eventos-Universitarios-SGEU.git
+cd Sistema-Gestor-de-Eventos-Universitarios-SGEU/avance-frontend
 npm ci
 npm run dev
 ```
 
-Abre [Gestión de Eventos](http://127.0.0.1:5173/?modulo=eventos). La copia de desarrollo en OneDrive ya tiene la conexión configurada. En una copia nueva, configura la URL y la clave publicable en `avance-frontend/frontend/.env.local` siguiendo la [guía de Supabase](supabase/README.md).
+Abre la [demostración local](http://127.0.0.1:5173/?modulo=demo) y elige un perfil. Los datos de este recorrido se guardan en el navegador.
 
-## Cuentas de prueba del proyecto de desarrollo
+## Trabajar con datos compartidos
 
-Estas cuentas inician sesión en el proyecto Supabase de demostración. Los cambios se guardan y son visibles para los demás participantes.
+El módulo conectado usa Supabase Auth para iniciar sesión y PostgreSQL para conservar las actividades entre sesiones. Si el equipo ya tiene un proyecto configurado, solicita a quien lo administra la URL del proyecto y su clave publicable. Para preparar una instancia propia, sigue la [guía de Supabase](supabase/README.md).
+
+Configura ambas variables en `avance-frontend/frontend/.env.local`, reinicia el servidor de desarrollo y abre [Gestión de Eventos](http://127.0.0.1:5173/?modulo=eventos).
+
+## Perfiles del entorno de demostración compartido
+
+Las siguientes cuentas pertenecen al proyecto de demostración compartido. Para usarlas, el frontend debe apuntar a ese proyecto. Cada instancia nueva de Supabase requiere sus propias cuentas y perfiles. Los cambios realizados en el entorno compartido son visibles para sus participantes.
 
 | Perfil | Correo | Contraseña | Qué probar |
 | --- | --- | --- | --- |
@@ -24,6 +31,10 @@ Estas cuentas inician sesión en el proyecto Supabase de demostración. Los camb
 | Personal autorizado | `sgeu.personal.1fab@example.org` | `/8Ws0l0f5S9FicudGKFpa7!` | Abrir Mis actividades, crear un borrador y editarlo. |
 | Administrador | `sgeu.admin.e6ac@example.org` | `m1BWHkWRlRTwE+KQrm/Oa7!` | Consultar la bitácora y gestionar usuarios, permisos y categorías. |
 
-Cierra la sesión antes de cambiar de perfil. También puedes explorar la [demo con datos locales](http://127.0.0.1:5173/?modulo=demo) sin configurar Supabase.
+Cierra la sesión para probar otro rol.
 
-Consulta los [pendientes del módulo](PENDIENTES.md) para conocer los flujos del ISR que faltan en la versión conectada.
+## Documentación
+
+- [Guía del frontend](avance-frontend/README.md)
+- [Instalación y verificación de la base de datos](supabase/README.md)
+- [Funcionalidades pendientes del módulo](PENDIENTES.md)

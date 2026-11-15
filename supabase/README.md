@@ -1,23 +1,47 @@
-# Gestión de Eventos
+# Base de datos de Gestión de Eventos
 
-## Configuración con un proyecto Supabase de desarrollo
+El módulo utiliza PostgreSQL para las actividades y Supabase Auth para identificar a cada usuario. Las políticas de seguridad por fila (RLS) aplican en la base de datos los permisos del perfil activo.
 
-1. Ejecutar supabase/migrations/202611140001_eventos.sql una vez en SQL Editor de un proyecto nuevo. Después, ejecutar supabase/migrations/202611140002_perfiles.sql para habilitar la administración de usuarios, categorías y bitácora por rol.
-2. Para desarrollo, ejecutar supabase/seed.sql. Para el campus, cargar espacios_sim desde el catálogo oficial con clave_salon_siae, nombre_espacio, edificio y capacidad_instalada.
-3. En Authentication > Users crear y confirmar una cuenta de prueba. Copiar su UUID y ejecutar el siguiente SQL sustituyendo el UUID y el nombre. Usar rol 1 para estudiantes, 2 para personal autorizado o 3 para administración.
+## Preparar un proyecto nuevo
+
+Desde el editor SQL de un proyecto Supabase vacío, ejecuta los archivos en este orden:
+
+1. [Esquema de eventos](migrations/202611140001_eventos.sql). Crea las tablas, las relaciones, los roles, las políticas y los disparadores.
+2. [Permisos de administración](migrations/202611140002_perfiles.sql). Habilita la gestión de perfiles y categorías y la consulta de la bitácora.
+3. [Datos de desarrollo](seed.sql). Añade una sala de prueba para poder asignar espacio a los primeros eventos.
+
+Las migraciones se aplican una vez por proyecto. Si el equipo usa una instancia que ya tiene el esquema, continúa con la configuración del frontend.
+
+## Dar acceso a una persona
+
+En **Authentication → Users**, crea o identifica una cuenta confirmada y copia su UUID. Para una cuenta nueva, ejecuta la siguiente consulta con su UUID, nombre y rol. Los valores del catálogo son `1` para estudiante, `2` para personal autorizado y `3` para administrador.
 
 ```sql
 insert into public.usuarios_sgeu (id, nombre_completo, correo_institucional, rol_id)
-select id, 'Responsable de prueba', email, 2
-from auth.users where id = 'UUID-DE-LA-CUENTA'::uuid
+select id, 'Nombre de la persona', email, 2
+from auth.users
+where id = 'UUID-DE-LA-CUENTA'::uuid
 returning id, rol_id;
 ```
 
-4. Desde avance-frontend copiar frontend/.env.example a frontend/.env.local. Configurar VITE_SUPABASE_URL con la URL del proyecto y VITE_SUPABASE_PUBLISHABLE_KEY con su clave publicable o anon. Las credenciales administrativas son exclusivas del servidor.
-5. En avance-frontend ejecutar npm ci y npm run dev. Abrir http://127.0.0.1:5173/?modulo=eventos e iniciar sesión con la cuenta confirmada. La ruta principal también abre el módulo cuando hay una URL configurada. El portal de demostración se conserva en ?modulo=demo.
+Comprueba que la consulta devuelve una fila con el rol previsto. Una cuenta con el perfil de personal autorizado puede crear el primer evento.
 
-## Prueba desde la interfaz
+## Conectar el frontend
 
-Crear dos borradores, recargar y verificar que ambos aparecen. Eliminar uno, editar y publicar el otro. Con una segunda sesión de estudiante comprobar que aparece el evento publicado y que no hay controles de edición. Modificar el horario con la cuenta responsable, recargar la vista de estudiante y verificar el cambio. Cancelar el evento y comprobar su estado. Las modificaciones y cancelaciones generan avisos para las inscripciones activas. Revisar la consola y las solicitudes de red durante la prueba.
+Copia [la plantilla](../avance-frontend/frontend/.env.example) a `avance-frontend/frontend/.env.local`. Completa ambos valores con los del mismo proyecto:
 
-Los borradores admiten eliminación física. Los eventos publicados se cancelan para conservar inscripciones e historial. La identidad se valida con Supabase Auth y el rol se asigna en usuarios_sgeu. La integración con un proveedor SIM institucional requiere su contrato de autenticación. Las pantallas de demostración siguen usando datos locales independientes.
+```dotenv
+VITE_SUPABASE_URL=https://<referencia-del-proyecto>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<clave-publicable-del-proyecto>
+```
+
+Vite expone las variables `VITE_` al navegador. Usa la clave publicable del proyecto para este archivo y reserva las claves administrativas para el servidor. Inicia o reinicia el [frontend](../avance-frontend/README.md).
+
+## Comprobar la instalación
+
+1. Entra como personal autorizado, crea dos borradores y recarga el catálogo. Ambos deben seguir en **Mis actividades**.
+2. Elimina uno y publica el otro. En una segunda sesión, entra como estudiante y comprueba que el evento publicado aparece en **Eventos disponibles**.
+3. Cambia el horario con la cuenta responsable y recarga la vista del estudiante. Comprueba el nuevo horario y luego cancela el evento.
+4. Entra como administrador y revisa los cambios en **Bitácora**.
+
+Los borradores admiten eliminación física. La cancelación de un evento publicado conserva su historial. Los flujos pendientes se describen en [PENDIENTES.md](../PENDIENTES.md).

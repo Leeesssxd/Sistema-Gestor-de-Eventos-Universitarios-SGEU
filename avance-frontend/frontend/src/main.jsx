@@ -1,3 +1,4 @@
+import EventosSupabase from './EventosSupabase.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -1189,61 +1190,77 @@ function SimDrawer({ open, onClose, page, items, onNavigate, onLogout }) {
     </Dialog.Root>
   );
 }
-function Welcome({ busy, onStart }) {
+function Welcome({ busy, onStart, onLogin, message }) {
   const [role, setRole] = useState('ESTUDIANTE');
   const [username, setUsername] = useState(''),
     [password, setPassword] = useState('');
   return (
-    <div className="sim-login-page">
-      <main className="sim-login-layout">
+    <div className={onLogin ? 'sim-login-page portal-login' : 'sim-login-page'}>
+      <main className={onLogin ? 'sim-login-layout eventos-login-layout' : 'sim-login-layout'}>
         <section className="sim-login-main">
           <div className="login-institutional">
             <img className="login-flag" src="/images/sim-bandera.png" alt="SIM" />
             <img
               className="login-logos"
-              src="/images/sim-logos.png"
+              src={onLogin ? '/images/portal-logos.png' : '/images/sim-logos.png'}
               alt="Tecnológico Nacional de México e Instituto Tecnológico de Morelia"
             />
           </div>
           <div className="login-blue-panel">
-            <h2>Sistema Integral Modular (SIM)</h2>
-            <p>Sistema realizado en colaboración con estudiantes del ITM</p>
+            <h2>{onLogin ? 'Gestión de Eventos' : 'Sistema Integral Modular (SIM)'}</h2>
+            <p>
+              {onLogin
+                ? 'Instituto Tecnológico de Morelia'
+                : 'Sistema realizado en colaboración con estudiantes del ITM'}
+            </p>
           </div>
           <form
             className="sim-login-form"
             onSubmit={(e) => {
               e.preventDefault();
-              onStart(role);
+              if (onLogin) onLogin({ email: username.trim(), password });
+              else onStart(role);
             }}
           >
-            <h1>INICIAR SESIÓN</h1>
-            <div className="login-role-tabs" role="tablist" aria-label="Modo de inicio de sesión">
-              {[
-                ['ESTUDIANTE', 'Estudiante'],
-                ['PERSONAL_AUTORIZADO', 'Personal autorizado'],
-                ['ADMINISTRADOR', 'Admin'],
-              ].map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={role === key}
-                  onClick={() => setRole(key)}
-                  disabled={busy}
+            <h1>{onLogin ? 'Iniciar sesión' : 'INICIAR SESIÓN'}</h1>
+            {!onLogin && (
+              <>
+                <a href="?modulo=eventos">Gestión de Eventos</a>
+                <div
+                  className="login-role-tabs"
+                  role="tablist"
+                  aria-label="Modo de inicio de sesión"
                 >
-                  {label}
-                </button>
-              ))}
-            </div>
+                  {[
+                    ['ESTUDIANTE', 'Estudiante'],
+                    ['PERSONAL_AUTORIZADO', 'Personal autorizado'],
+                    ['ADMINISTRADOR', 'Admin'],
+                  ].map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={role === key}
+                      onClick={() => setRole(key)}
+                      disabled={busy}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
             <label htmlFor="demo-username">
               <User size={21} weight="fill" />
-              Usuario:
+              {onLogin ? 'Correo institucional' : 'Usuario:'}
             </label>
             <input
               id="demo-username"
               name="demo-user"
-              autoComplete="off"
-              placeholder="Ejemplo: 26120000"
+              type={onLogin ? 'email' : 'text'}
+              required={!!onLogin}
+              autoComplete={onLogin ? 'username' : 'off'}
+              placeholder={onLogin ? 'Correo electrónico' : 'Ejemplo: 26120000'}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
@@ -1255,7 +1272,8 @@ function Welcome({ busy, onStart }) {
               id="demo-password"
               name="demo-password"
               type="password"
-              autoComplete="off"
+              required={!!onLogin}
+              autoComplete={onLogin ? 'current-password' : 'off'}
               placeholder="Contraseña"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -1264,40 +1282,47 @@ function Welcome({ busy, onStart }) {
               <SignOut size={23} />
               {busy ? 'Iniciando sesión…' : 'Iniciar sesión'}
             </button>
-            <small>
-              Demostración local. Acepta cualquier usuario y contraseña; no uses tus credenciales
-              institucionales.
-            </small>
+            {onLogin ? (
+              <p role="status">{message}</p>
+            ) : (
+              <small>
+                Demostración local. Acepta cualquier usuario y contraseña; no uses tus credenciales
+                institucionales.
+              </small>
+            )}
           </form>
         </section>
-        <aside className="login-register">
-          <h2>REGISTRO</h2>
-          <div className="registration-options">
-            <h3>
-              <User size={26} weight="fill" />
-              Aspirantes
-            </h3>
-            <button disabled>
-              3ra Nuevo Ingreso Enero
-              <br />
-              2027
-            </button>
-            <h3 className="transit-label">
-              <Bus size={26} weight="fill" />
-              Tránsito Estudiantil
-            </h3>
-            <button className="transit-option" disabled>
-              Registro Externos
-              <br />
-              Tránsito Estudiantil
-              <br />
-              Enero Junio 2027
-            </button>
-          </div>
-        </aside>
+        {!onLogin && (
+          <aside className="login-register">
+            <h2>REGISTRO</h2>
+            <div className="registration-options">
+              <h3>
+                <User size={26} weight="fill" />
+                Aspirantes
+              </h3>
+              <button disabled>
+                3ra Nuevo Ingreso Enero
+                <br />
+                2027
+              </button>
+              <h3 className="transit-label">
+                <Bus size={26} weight="fill" />
+                Tránsito Estudiantil
+              </h3>
+              <button className="transit-option" disabled>
+                Registro Externos
+                <br />
+                Tránsito Estudiantil
+                <br />
+                Enero Junio 2027
+              </button>
+            </div>
+          </aside>
+        )}
       </main>
       <footer className="login-footer">
-        © 2026 | Instituto Tecnológico de Morelia | Créditos SIM <span>· Demostración SGEU</span>
+        © 2026 | Instituto Tecnológico de Morelia | Créditos SIM{' '}
+        <span>{onLogin ? '· Gestión de Eventos' : '· Demostración SGEU'}</span>
       </footer>
     </div>
   );
@@ -1761,7 +1786,9 @@ function EventForm({ initial, meta, busy, onSubmit }) {
           Estado
           <select value={data.status} onChange={(e) => field('status', e.target.value)}>
             {(initial.id
-              ? [initial.status, ...['BORRADOR', 'PUBLICADA'].filter((s) => s !== initial.status)]
+              ? initial.status === 'BORRADOR'
+                ? ['BORRADOR', 'PUBLICADA']
+                : [initial.status]
               : ['BORRADOR', 'PUBLICADA']
             ).map((s) => (
               <option key={s} value={s}>
@@ -1771,6 +1798,17 @@ function EventForm({ initial, meta, busy, onSubmit }) {
           </select>
         </label>
       </div>
+      {data.requiresRegistration && (
+        <label>
+          Fecha límite de inscripción
+          <input
+            type="date"
+            max={data.date}
+            value={data.registrationDeadline || ''}
+            onChange={(e) => field('registrationDeadline', e.target.value)}
+          />
+        </label>
+      )}
       <div className="form-checks">
         <label>
           <input
@@ -2033,4 +2071,18 @@ function downloadCsv({ event, rows }) {
     `Participantes-${event.id}.csv`,
   );
 }
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(
+  new URLSearchParams(location.search).get('modulo') === 'eventos' ||
+    (new URLSearchParams(location.search).get('modulo') !== 'demo' &&
+      import.meta.env.VITE_SUPABASE_URL) ? (
+    <EventosSupabase
+      EventForm={EventForm}
+      Welcome={Welcome}
+      Modal={Modal}
+      imageSrc={imageSrc}
+      statusLabel={statusLabel}
+    />
+  ) : (
+    <App />
+  ),
+);

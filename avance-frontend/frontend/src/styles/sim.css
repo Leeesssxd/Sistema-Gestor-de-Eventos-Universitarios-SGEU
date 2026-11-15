@@ -1587,3 +1587,48 @@ body {
     height: 30px;
   }
 }
+
+.sim-login-layout.eventos-login-layout {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+.eventos-workspace {
+  min-height: 100vh;
+  background: #f4f6fa;
+  color: #172b4d;
+}
+.eventos-header,
+.eventos-toolbar,
+.eventos-header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.eventos-header {
+  background: white;
+  border-bottom: 3px solid #214579;
+  padding: 1rem max(5vw, 1rem);
+}
+.eventos-header img {
+  width: min(280px, 100%);
+  height: auto;
+}
+.eventos-content {
+  width: min(1120px, 92%);
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem) 0;
+}
+.eventos-toolbar {
+  margin-bottom: 1.5rem;
+}
+.eventos-toolbar h1 {
+  font-size: clamp(1.65rem, 4vw, 2.6rem);
+  margin: 0;
+}
+.eventos-content .management-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

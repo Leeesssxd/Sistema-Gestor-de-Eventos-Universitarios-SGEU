@@ -29,14 +29,14 @@ Comprueba que la consulta devuelve una fila con el rol previsto. Una cuenta con 
 
 ## Conectar el frontend
 
-Copia [la plantilla](../avance-frontend/frontend/.env.example) a `avance-frontend/frontend/.env.local`. Completa ambos valores con los del mismo proyecto:
+Copia [la plantilla](../frontend/.env.example) a `frontend/.env.local`. Completa ambos valores con los del mismo proyecto:
 
 ```dotenv
 VITE_SUPABASE_URL=https://<referencia-del-proyecto>.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=<clave-publicable-del-proyecto>
 ```
 
-Vite expone las variables `VITE_` al navegador. Usa la clave publicable del proyecto para este archivo y reserva las claves administrativas para el servidor. Inicia o reinicia el [frontend](../avance-frontend/README.md).
+Vite expone las variables `VITE_` al navegador. Usa la clave publicable del proyecto para este archivo y reserva las claves administrativas para el servidor. Inicia o reinicia el [frontend](../README-frontend.md).
 
 ## Comprobar la instalación
 

@@ -11,7 +11,7 @@ Las variables se incorporan al compilar. Si cambias alguna, vuelve a desplegar. 
 
 ## Render
 
-Importa la rama que contenga `render.yaml` como Blueprint y proporciona `VITE_SUPABASE_PUBLISHABLE_KEY`. Para configurarlo manualmente, selecciona **Web Service**, configura `avance-frontend` como raíz y agrega estas opciones:
+Importa la rama que contenga `render.yaml` como Blueprint y proporciona `VITE_SUPABASE_PUBLISHABLE_KEY`. Para configurarlo manualmente, selecciona **Web Service**, deja la raíz del repositorio como directorio raíz y agrega estas opciones:
 
 | Opción | Valor |
 | --- | --- |
@@ -21,11 +21,11 @@ Importa la rama que contenga `render.yaml` como Blueprint y proporciona `VITE_SU
 | `SUPABASE_URL` | `https://uxkjjjvdzsdofcmmnvgo.supabase.co` |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Clave publicable del proyecto |
 
-Render provee el puerto y la URL pública. Para probar el mismo servidor localmente, configura `frontend/.env.local` con la URL y clave de la tabla inicial y, desde `avance-frontend`, ejecuta `npm ci`, `npm run build:server` y `npm run start:server`. Abre http://127.0.0.1:4180/ para entrar al portal estilo SIM con una cuenta de Supabase. La URL anterior con `?modulo=demo` abre el mismo portal. La simulación local solo se usa en compilaciones sin configuración de Supabase.
+Render provee el puerto y la URL pública. Para probar el mismo servidor localmente, configura `frontend/.env.local` con la URL y clave de la tabla inicial y, desde la raíz del proyecto, ejecuta `npm ci`, `npm run build:server` y `npm run start:server`. Abre http://127.0.0.1:4180/ para entrar al portal estilo SIM con una cuenta de Supabase. La URL anterior con `?modulo=demo` abre el mismo portal. La simulación local solo se usa en compilaciones sin configuración de Supabase.
 
 ## Vercel
 
-Importa el repositorio, elige `avance-frontend` como **Root Directory**, selecciona Node.js 24.x y añade las dos variables de la tabla en **Environment Variables**. `avance-frontend/vercel.json` fija la instalación, la compilación y la carpeta de salida.
+Importa el repositorio, deja la raíz del repositorio como **Root Directory**, selecciona Node.js 24.x y añade las dos variables de la tabla en **Environment Variables**. `vercel.json` fija la instalación, la compilación y la carpeta de salida.
 
 ## Comprobación
 

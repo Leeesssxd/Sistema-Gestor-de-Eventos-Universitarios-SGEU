@@ -8,7 +8,7 @@ Para explorar la interfaz con datos de ejemplo, se necesitan Git, Node.js 22.12 
 
 ```bash
 git clone https://github.com/Leeesssxd/Sistema-Gestor-de-Eventos-Universitarios-SGEU.git
-cd Sistema-Gestor-de-Eventos-Universitarios-SGEU/avance-frontend
+cd Sistema-Gestor-de-Eventos-Universitarios-SGEU
 npm ci
 npm run dev
 ```
@@ -19,7 +19,7 @@ Abre la [demostración local](http://127.0.0.1:5173/?modulo=demo) y elige un per
 
 El módulo conectado usa Supabase Auth para iniciar sesión y PostgreSQL para conservar las actividades entre sesiones. Si el equipo ya tiene un proyecto configurado, solicita a quien lo administra la URL del proyecto y su clave publicable. Para preparar una instancia propia, sigue la [guía de Supabase](supabase/README.md).
 
-Configura ambas variables en `avance-frontend/frontend/.env.local`, reinicia el servidor de desarrollo y abre [Gestión de Eventos](http://127.0.0.1:5173/?modulo=eventos).
+Configura ambas variables en `frontend/.env.local`, reinicia el servidor de desarrollo y abre [Gestión de Eventos](http://127.0.0.1:5173/?modulo=eventos).
 
 ## Perfiles del entorno de demostración compartido
 
@@ -35,6 +35,6 @@ Cierra la sesión para probar otro rol.
 
 ## Documentación
 
-- [Guía del frontend](avance-frontend/README.md)
+- [Guía del frontend](README-frontend.md)
 - [Instalación y verificación de la base de datos](supabase/README.md)
 - [Funcionalidades pendientes del módulo](PENDIENTES.md)

@@ -3,7 +3,6 @@ services:
     runtime: node
     name: sgeu
     plan: free
-    rootDir: avance-frontend
     buildCommand: npm ci --include=dev && npm run build:server
     startCommand: npm run start:server
     healthCheckPath: /health

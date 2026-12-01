@@ -23,13 +23,13 @@ Configura ambas variables en `frontend/.env.local`, reinicia el servidor de desa
 
 ## Perfiles del entorno de demostración compartido
 
-Las siguientes cuentas pertenecen al proyecto de demostración compartido. Para usarlas, el frontend debe apuntar a ese proyecto. Cada instancia nueva de Supabase requiere sus propias cuentas y perfiles. Los cambios realizados en el entorno compartido son visibles para sus participantes.
+Estas cuentas pertenecen al proyecto de demostración compartido. Solicita las contraseñas al equipo del SGEU por un canal privado. Cada instancia nueva de Supabase requiere sus propias cuentas y perfiles. Los cambios en el entorno compartido son visibles para sus participantes.
 
-| Perfil | Correo | Contraseña | Qué probar |
-| --- | --- | --- | --- |
-| Estudiante | `sgeu.estudiante.4101@example.org` | `JZRKG25Ar9bxiADR6E26a7!` | Buscar actividades y filtrar por categoría o fecha. |
-| Personal autorizado | `sgeu.personal.1fab@example.org` | `/8Ws0l0f5S9FicudGKFpa7!` | Abrir Mis actividades, crear un borrador y editarlo. |
-| Administrador | `sgeu.admin.e6ac@example.org` | `m1BWHkWRlRTwE+KQrm/Oa7!` | Consultar la bitácora y gestionar usuarios, permisos y categorías. |
+| Perfil | Correo | Qué probar |
+| --- | --- | --- |
+| Estudiante | `sgeu.estudiante.4101@example.org` | Buscar actividades y filtrar por categoría o fecha. |
+| Personal autorizado | `sgeu.personal.1fab@example.org` | Abrir Mis actividades, crear un borrador y editarlo. |
+| Administrador | `sgeu.admin.e6ac@example.org` | Consultar la bitácora y gestionar usuarios, permisos y categorías. |
 
 Cierra la sesión para probar otro rol.
 

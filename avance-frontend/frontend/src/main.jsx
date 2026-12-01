@@ -63,7 +63,7 @@ import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/600.css';
 import '@fontsource/dm-sans/700.css';
-import { api, setCsrf } from './services/api';
+import { api, portalConnected, setCsrf } from './services/portal-api';
 import './styles/app.css';
 import './styles/sim.css';
 
@@ -223,15 +223,15 @@ function App() {
       setBusy(false);
     }
   };
-  const startSession = async (role = 'ESTUDIANTE') => {
+  const startSession = async (role = 'ESTUDIANTE', credentials) => {
     setBusy(true);
     try {
-      const data = await api('/demo/session', { method: 'POST', body: { role } });
+      const data = await api('/demo/session', { method: 'POST', body: { role, ...credentials } });
       setCsrf(data.csrfToken);
       setSession(data.user);
       await refresh();
       navigate('sim');
-      notify(`Sesión de ${roles[role].toLowerCase()} iniciada`);
+      notify(`Sesión de ${roles[data.user.role].toLowerCase()} iniciada`);
     } catch (e) {
       notify(e.message, 'error');
     } finally {
@@ -669,7 +669,11 @@ function App() {
                       icon={CalendarDots}
                     />
                     <Stat
-                      value={events.reduce((n, e) => n + e.registered, 0)}
+                      value={
+                        events.some((e) => e.registered == null)
+                          ? '—'
+                          : events.reduce((n, e) => n + e.registered, 0)
+                      }
                       label="Inscripciones activas"
                       icon={Users}
                     />
@@ -693,7 +697,10 @@ function App() {
                             </span>
                             <h3>{event.title}</h3>
                             <p>
-                              {fmt(event.date)} · {event.registered}/{event.capacity} lugares
+                              {fmt(event.date)} ·{' '}
+                              {event.registered == null
+                                ? `Aforo: ${event.capacity}`
+                                : `${event.registered}/${event.capacity} lugares`}
                             </p>
                           </div>
                           <div className="management-actions">
@@ -848,10 +855,12 @@ function App() {
               <div className="capacity-line">
                 <span>
                   {liveSelected.requiresRegistration
-                    ? `${Math.max(0, liveSelected.capacity - liveSelected.registered)} lugares disponibles`
+                    ? liveSelected.registered == null
+                      ? `Aforo máximo: ${liveSelected.capacity}`
+                      : `${Math.max(0, liveSelected.capacity - liveSelected.registered)} lugares disponibles`
                     : 'Entrada libre'}
                 </span>
-                {liveSelected.requiresRegistration && (
+                {liveSelected.requiresRegistration && liveSelected.registered != null && (
                   <span>
                     {liveSelected.registered} / {liveSelected.capacity}
                   </span>
@@ -860,13 +869,15 @@ function App() {
               <div className="capacity-track">
                 <div
                   style={{
-                    width: `${Math.min(100, (liveSelected.registered / liveSelected.capacity) * 100)}%`,
+                    width: `${Math.min(100, ((liveSelected.registered ?? 0) / liveSelected.capacity) * 100)}%`,
                   }}
                 />
               </div>
             </div>
             <div className="detail-footer">
-              {activeRegistration(liveSelected) ? (
+              {liveSelected.status === 'CANCELADA' ? (
+                <div className="notice warning">Este evento fue cancelado por su organizador.</div>
+              ) : activeRegistration(liveSelected) ? (
                 <>
                   <div className="registered-message">
                     <CheckCircle size={22} weight="fill" />
@@ -898,8 +909,6 @@ function App() {
                     </button>
                   </div>
                 </>
-              ) : liveSelected.status === 'CANCELADA' ? (
-                <div className="notice warning">Este evento fue cancelado por su organizador.</div>
               ) : eventIsPast(liveSelected) || liveSelected.status === 'FINALIZADA' ? (
                 <div className="notice">Este evento ya finalizó.</div>
               ) : !liveSelected.requiresRegistration ? (
@@ -908,23 +917,28 @@ function App() {
                   Entrada libre. No necesitas inscribirte para asistir.
                 </div>
               ) : session?.role === 'ESTUDIANTE' ? (
-                <>
-                  <span className="detail-reminder">Inscripción al evento</span>
-                  <button
-                    className="button primary"
-                    disabled={
-                      busy ||
-                      liveSelected.registered >= liveSelected.capacity ||
-                      liveSelected.status !== 'PUBLICADA'
-                    }
-                    onClick={() => register(liveSelected)}
-                  >
-                    {liveSelected.registered >= liveSelected.capacity
-                      ? 'Cupo completo'
-                      : 'Inscribirme'}
-                    <ArrowRight size={18} />
-                  </button>
-                </>
+                liveSelected.registered == null ? (
+                  <div className="notice">
+                    El cupo del evento no está disponible en este momento.
+                  </div>
+                ) : liveSelected.registrationOpen === false ||
+                  liveSelected.status !== 'PUBLICADA' ? (
+                  <div className="notice">La inscripción para este evento está cerrada.</div>
+                ) : (
+                  <>
+                    <span className="detail-reminder">Inscripción al evento</span>
+                    <button
+                      className="button primary"
+                      disabled={busy || liveSelected.registered >= liveSelected.capacity}
+                      onClick={() => register(liveSelected)}
+                    >
+                      {liveSelected.registered >= liveSelected.capacity
+                        ? 'Cupo completo'
+                        : 'Inscribirme'}
+                      <ArrowRight size={18} />
+                    </button>
+                  </>
+                )
               ) : (
                 <div className="notice">
                   Las inscripciones están disponibles en el perfil de estudiante.
@@ -1219,11 +1233,11 @@ function Welcome({ busy, onStart, onLogin, message }) {
             onSubmit={(e) => {
               e.preventDefault();
               if (onLogin) onLogin({ email: username.trim(), password });
-              else onStart(role);
+              else onStart(role, { email: username.trim(), password });
             }}
           >
             <h1>{onLogin ? 'Iniciar sesión' : 'INICIAR SESIÓN'}</h1>
-            {!onLogin && (
+            {!onLogin && !portalConnected && (
               <>
                 <a href="?modulo=eventos">Gestión de Eventos</a>
                 <div
@@ -1414,23 +1428,25 @@ function SimPortal({ user, busy, onNavigate, onRole, onLogout, upcoming }) {
             <ArrowRight size={18} />
           </button>
         </section>
-        <div className="demo-controls">
-          <label>
-            Perfil de demostración
-            <select
-              aria-label="Perfil de demostración"
-              disabled={busy}
-              value={user.role}
-              onChange={(e) => onRole(e.target.value)}
-            >
-              {Object.entries(roles).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        {!portalConnected && (
+          <div className="demo-controls">
+            <label>
+              Perfil de demostración
+              <select
+                aria-label="Perfil de demostración"
+                disabled={busy}
+                value={user.role}
+                onChange={(e) => onRole(e.target.value)}
+              >
+                {Object.entries(roles).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
       </main>
       <footer className="sim-footer">© 2026 | Instituto Tecnológico de Morelia | SGEU</footer>
     </div>
@@ -1446,7 +1462,8 @@ function PageHeading({ eyebrow, title, text }) {
   );
 }
 function EventCard({ event, onOpen, onTicket }) {
-  const free = Math.max(0, event.capacity - event.registered);
+  const free = event.registered == null ? null : Math.max(0, event.capacity - event.registered);
+  const hasTicket = event.status !== 'CANCELADA' && activeRegistration(event);
   return (
     <article className="event-card">
       <button
@@ -1460,7 +1477,7 @@ function EventCard({ event, onOpen, onTicket }) {
           <strong>{fmt(event.date, { day: '2-digit' })}</strong>
           <span>{fmt(event.date, { month: 'short' }).replace('.', '').toUpperCase()}</span>
         </span>
-        {activeRegistration(event) && (
+        {hasTicket && (
           <span className="enrolled-badge">
             <Check size={14} weight="bold" />
             Inscrito
@@ -1485,7 +1502,13 @@ function EventCard({ event, onOpen, onTicket }) {
         </div>
         <div className="event-card-footer">
           <span
-            className={event.status === 'CANCELADA' ? 'seats-full' : free < 10 ? 'seats-low' : ''}
+            className={
+              event.status === 'CANCELADA'
+                ? 'seats-full'
+                : free != null && free < 10
+                  ? 'seats-low'
+                  : ''
+            }
           >
             <span className="seat-dot" />
             {event.status === 'CANCELADA'
@@ -1494,15 +1517,17 @@ function EventCard({ event, onOpen, onTicket }) {
                 ? 'Finalizado'
                 : !event.requiresRegistration
                   ? 'Entrada libre'
-                  : free === 0
-                    ? 'Cupo completo'
-                    : `${free} lugares disponibles`}
+                  : free == null
+                    ? `Aforo máximo: ${event.capacity}`
+                    : free === 0
+                      ? 'Cupo completo'
+                      : `${free} lugares disponibles`}
           </span>
           <button
             className="card-link"
-            onClick={() => (activeRegistration(event) ? onTicket(event) : onOpen(event))}
+            onClick={() => (hasTicket ? onTicket(event) : onOpen(event))}
           >
-            {activeRegistration(event) ? 'Mi ficha' : 'Ver evento'}
+            {hasTicket ? 'Mi ficha' : 'Ver evento'}
             <ArrowUpRight size={17} />
           </button>
         </div>
@@ -1647,7 +1672,7 @@ function EventForm({ initial, meta, busy, onSubmit }) {
     date: tomorrow(),
     startTime: '10:00',
     endTime: '12:00',
-    capacity: 30,
+    capacity: Math.min(30, meta.spaces[0]?.capacity ?? 30),
     requiresRegistration: true,
     requiresAttendance: true,
     status: 'BORRADOR',
@@ -1657,6 +1682,20 @@ function EventForm({ initial, meta, busy, onSubmit }) {
     ...initial,
   });
   const field = (key, value) => setData((d) => ({ ...d, [key]: value }));
+  const spaceCapacity = meta.spaces.find(
+    (space) => String(space.id) === String(data.spaceId),
+  )?.capacity;
+  const changeSpace = (spaceId) => {
+    const maxCapacity = meta.spaces.find((space) => String(space.id) === spaceId)?.capacity;
+    setData((current) => ({
+      ...current,
+      spaceId,
+      capacity:
+        maxCapacity == null || current.capacity === ''
+          ? current.capacity
+          : Math.min(Number(current.capacity), maxCapacity),
+    }));
+  };
   return (
     <form
       onSubmit={(e) => {
@@ -1709,7 +1748,7 @@ function EventForm({ initial, meta, busy, onSubmit }) {
         </label>
         <label>
           Espacio
-          <select value={data.spaceId} onChange={(e) => field('spaceId', e.target.value)}>
+          <select required value={data.spaceId} onChange={(e) => changeSpace(e.target.value)}>
             {meta.spaces.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} · {s.capacity} personas
@@ -1733,7 +1772,7 @@ function EventForm({ initial, meta, busy, onSubmit }) {
             required
             type="number"
             min="1"
-            max={meta.spaces.find((s) => String(s.id) === String(data.spaceId))?.capacity || 10000}
+            max={spaceCapacity}
             value={data.capacity}
             onChange={(e) => field('capacity', e.target.value)}
           />
@@ -2022,7 +2061,10 @@ function TicketView({ data, onDownload }) {
         <DownloadSimple size={20} />
         Descargar ficha imprimible
       </button>
-      <p className="small-note">Comprobante de demostración · No acredita asistencia.</p>
+      <p className="small-note">
+        {data.mode === 'supabase' ? 'Comprobante de inscripción' : 'Comprobante de demostración'} ·
+        No acredita asistencia.
+      </p>
     </div>
   );
 }
@@ -2042,8 +2084,10 @@ const escapeHtml = (value) =>
 function downloadTicket(data) {
   const e = data.event || {},
     s = data.student || {};
+  const ticketKind =
+    data.mode === 'supabase' ? 'Comprobante de inscripción' : 'Comprobante local de demostración';
   saveFile(
-    `<!doctype html><html lang="es"><meta charset="utf-8"><title>Ficha SGEU ${escapeHtml(data.folio)}</title><style>body{font-family:Arial,sans-serif;max-width:640px;margin:60px auto;padding:30px;color:#14234f;border:2px solid #243c8f}h1{font-size:30px}dt{color:#65708a;margin-top:20px}dd{margin:5px 0;font-size:18px}strong{font-size:23px}footer{border-top:1px dashed #999;margin-top:30px;padding-top:20px;font-size:13px}@media print{body{margin:0}}</style><h3>SGEU · TEC DE MORELIA</h3><h1>${escapeHtml(e.title)}</h1><dl><dt>Estudiante</dt><dd>${escapeHtml(s.name)} · ${escapeHtml(s.control)}</dd><dt>Fecha y horario</dt><dd>${escapeHtml(e.date)} · ${escapeHtml(e.startTime)} — ${escapeHtml(e.endTime)}</dd><dt>Lugar</dt><dd>${escapeHtml(e.location)}</dd><dt>Folio de inscripción</dt><dd><strong>${escapeHtml(data.folio)}</strong></dd></dl><footer>Presenta este folio para registrar tu asistencia.<br>Comprobante local de demostración. La inscripción no acredita asistencia.<br>Puedes imprimir esta ficha o guardarla como PDF desde tu navegador.</footer></html>`,
+    `<!doctype html><html lang="es"><meta charset="utf-8"><title>Ficha SGEU ${escapeHtml(data.folio)}</title><style>body{font-family:Arial,sans-serif;max-width:640px;margin:60px auto;padding:30px;color:#14234f;border:2px solid #243c8f}h1{font-size:30px}dt{color:#65708a;margin-top:20px}dd{margin:5px 0;font-size:18px}strong{font-size:23px}footer{border-top:1px dashed #999;margin-top:30px;padding-top:20px;font-size:13px}@media print{body{margin:0}}</style><h3>SGEU · TEC DE MORELIA</h3><h1>${escapeHtml(e.title)}</h1><dl><dt>Estudiante</dt><dd>${escapeHtml(s.name)} · ${escapeHtml(s.control)}</dd><dt>Fecha y horario</dt><dd>${escapeHtml(e.date)} · ${escapeHtml(e.startTime)} — ${escapeHtml(e.endTime)}</dd><dt>Lugar</dt><dd>${escapeHtml(e.location)}</dd><dt>Folio de inscripción</dt><dd><strong>${escapeHtml(data.folio)}</strong></dd></dl><footer>Presenta este folio para registrar tu asistencia.<br>${ticketKind}. La inscripción no acredita asistencia.<br>Puedes imprimir esta ficha o guardarla como PDF desde tu navegador.</footer></html>`,
     'text/html;charset=utf-8',
     `Ficha-SGEU-${data.folio}.html`,
   );
@@ -2072,9 +2116,7 @@ function downloadCsv({ event, rows }) {
   );
 }
 createRoot(document.getElementById('root')).render(
-  new URLSearchParams(location.search).get('modulo') === 'eventos' ||
-    (new URLSearchParams(location.search).get('modulo') !== 'demo' &&
-      import.meta.env.VITE_SUPABASE_URL) ? (
+  new URLSearchParams(location.search).get('modulo') === 'eventos' ? (
     <EventosSupabase
       EventForm={EventForm}
       Welcome={Welcome}

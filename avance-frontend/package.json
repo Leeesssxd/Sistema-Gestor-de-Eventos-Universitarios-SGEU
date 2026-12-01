@@ -7,6 +7,8 @@
     "start": "vite --config frontend/vite.config.js",
     "dev": "vite --config frontend/vite.config.js",
     "build": "vite build --config frontend/vite.config.js",
+    "build:server": "node backend/build.mjs",
+    "start:server": "node --env-file-if-exists=frontend/.env.local backend/server.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -15,6 +17,7 @@
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-dialog": "^1.1.15",
     "@supabase/supabase-js": "^2.119.0",
+    "express": "^5.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

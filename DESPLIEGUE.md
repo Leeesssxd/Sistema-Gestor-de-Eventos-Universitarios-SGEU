@@ -1,0 +1,36 @@
+# Despliegue de SGEU
+
+Esta copia parte del commit `de313f4`. Usa Supabase Auth y PostgreSQL del proyecto SGEU. En Render, Express sirve la compilación de React y reenvía las solicitudes de Auth y datos a Supabase con la sesión de cada usuario. En Vercel, el frontend estático se conecta directamente a Supabase.
+
+| Variable | Valor |
+| --- | --- |
+| `VITE_SUPABASE_URL` | `https://uxkjjjvdzsdofcmmnvgo.supabase.co` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Clave **Publishable** del mismo proyecto, en el panel de Supabase |
+
+Las variables se incorporan al compilar. Si cambias alguna, vuelve a desplegar. Usa únicamente la clave publicable para Vite.
+
+## Render
+
+Importa la rama que contenga `render.yaml` como Blueprint y proporciona `VITE_SUPABASE_PUBLISHABLE_KEY`. Para configurarlo manualmente, selecciona **Web Service**, configura `avance-frontend` como raíz y agrega estas opciones:
+
+| Opción | Valor |
+| --- | --- |
+| Build Command | `npm ci --include=dev && npm run build:server` |
+| Start Command | `npm run start:server` |
+| Health Check Path | `/health` |
+| `SUPABASE_URL` | `https://uxkjjjvdzsdofcmmnvgo.supabase.co` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Clave publicable del proyecto |
+
+Render provee el puerto y la URL pública. Para probar el mismo servidor localmente, configura `frontend/.env.local` con la URL y clave de la tabla inicial y, desde `avance-frontend`, ejecuta `npm ci`, `npm run build:server` y `npm run start:server`. Abre http://127.0.0.1:4180/ para entrar al portal estilo SIM con una cuenta de Supabase. La URL anterior con `?modulo=demo` abre el mismo portal. La simulación local solo se usa en compilaciones sin configuración de Supabase.
+
+## Vercel
+
+Importa el repositorio, elige `avance-frontend` como **Root Directory**, selecciona Node.js 24.x y añade las dos variables de la tabla en **Environment Variables**. `avance-frontend/vercel.json` fija la instalación, la compilación y la carpeta de salida.
+
+## Comprobación
+
+1. Verifica el esquema con `supabase/verificar-esquema.sql` y aplica las [migraciones pendientes](supabase/README.md) al mismo proyecto que utilizará el despliegue. La migración de inscripciones debe estar aplicada antes de publicar esta compilación.
+2. Abre la raíz del sitio para entrar al portal estilo SIM y prueba el catálogo con una cuenta de estudiante. Usa un evento de prueba publicado, futuro y con inscripción habilitada. Inscríbete, recarga la página y abre la ficha en **Mis eventos**. Cancela la inscripción y comprueba que se recupera el lugar.
+3. Verifica el acceso con las cuentas de personal autorizado y administrador. Antes de publicar el sitio para terceros, rota las contraseñas de demostración que se expusieron en GitHub.
+
+El portal conectado conserva su acceso mediante Supabase Auth. El inicio de sesión institucional y el catálogo oficial de espacios requieren una integración autorizada con el SIM del Tec.

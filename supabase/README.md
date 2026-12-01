@@ -8,9 +8,10 @@ Desde el editor SQL de un proyecto Supabase vacío, ejecuta los archivos en este
 
 1. [Esquema de eventos](migrations/202611140001_eventos.sql). Crea las tablas, las relaciones, los roles, las políticas y los disparadores.
 2. [Permisos de administración](migrations/202611140002_perfiles.sql). Habilita la gestión de perfiles y categorías y la consulta de la bitácora.
-3. [Datos de desarrollo](seed.sql). Añade una sala de prueba para poder asignar espacio a los primeros eventos.
+3. [Inscripciones](migrations/202612010001_inscripciones.sql). Habilita la consulta de cupos e inscripciones propias y permite que un estudiante activo se inscriba o cancele. La base aplica el aforo y el plazo de inscripción.
+4. [Datos de desarrollo](seed.sql). Añade una sala de prueba para poder asignar espacio a los primeros eventos.
 
-Las migraciones se aplican una vez por proyecto. Si el equipo usa una instancia que ya tiene el esquema, continúa con la configuración del frontend.
+En una instancia compartida que ya tiene las dos primeras migraciones, aplica únicamente la tercera si sigue pendiente. Conserva los espacios existentes. El catálogo institucional deberá provenir de una fuente autorizada del Tec.
 
 ## Dar acceso a una persona
 
@@ -40,8 +41,9 @@ Vite expone las variables `VITE_` al navegador. Usa la clave publicable del proy
 ## Comprobar la instalación
 
 1. Entra como personal autorizado, crea dos borradores y recarga el catálogo. Ambos deben seguir en **Mis actividades**.
-2. Elimina uno y publica el otro. En una segunda sesión, entra como estudiante y comprueba que el evento publicado aparece en **Eventos disponibles**.
-3. Cambia el horario con la cuenta responsable y recarga la vista del estudiante. Comprueba el nuevo horario y luego cancela el evento.
-4. Entra como administrador y revisa los cambios en **Bitácora**.
+2. Elimina uno y publica el otro con fecha futura, cupo y registro habilitado. En otra sesión, abre el portal estilo SIM como estudiante y comprueba que el evento aparece en **Eventos disponibles**.
+3. Inscríbete, vuelve a iniciar sesión y comprueba que **Mis eventos** conserva el folio de la ficha descargable. Cancela tu inscripción y confirma que se libera el cupo.
+4. Cambia el horario con la cuenta responsable y recarga la vista del estudiante. Comprueba el nuevo horario y luego cancela el evento.
+5. Entra como administrador y revisa los cambios en **Bitácora**.
 
 Los borradores admiten eliminación física. La cancelación de un evento publicado conserva su historial. Los flujos pendientes se describen en [PENDIENTES.md](../PENDIENTES.md).

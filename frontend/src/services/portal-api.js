@@ -141,6 +141,41 @@ async function audit(user) {
 
 const save = (query) => result(query.select('id').single());
 
+// Reuse the same scoped RPCs with either the SIM portal client or the standalone
+// events client. Their existing Auth storage and sessions remain independent.
+export async function listParticipants(client, eventId) {
+  const rows = await result(client.rpc('sgeu_participantes', { p_actividad: Number(eventId) }));
+  return rows.map((row) => ({
+    id: row.inscripcion_id,
+    userId: row.usuario_id,
+    name: row.nombre,
+    control: row.matricula,
+    folio: row.folio,
+    status: row.estado_inscripcion,
+    attended: row.asistio,
+    attendanceStatus: row.estado_asistencia,
+    attendanceAt: row.fecha_hora_registro,
+    entryTime: row.hora_entrada,
+    recordedBy: row.registrado_por,
+  }));
+}
+
+export async function changeAttendance(client, registrationId, attended) {
+  if (typeof attended !== 'boolean') fail('Indica si la persona asistió.', 400);
+  const confirmed = await result(
+    client.rpc('sgeu_cambiar_asistencia', {
+      p_inscripcion: Number(registrationId),
+      p_asistio: attended,
+    }),
+  );
+  return {
+    ok: true,
+    attended: confirmed.asistio,
+    attendanceStatus: confirmed.estado_asistencia,
+    attendanceAt: confirmed.fecha_hora_registro,
+  };
+}
+
 function eventChanges(body) {
   return Object.fromEntries(
     fields.map(([field, col]) => [
@@ -195,6 +230,14 @@ export async function api(path, { method = 'GET', body = {} } = {}) {
   }
   if (path === '/events' && method === 'POST') {
     return save(db.from('actividades').insert(eventChanges(body)));
+  }
+  const participants = path.match(/^\/events\/(\d+)\/participants$/);
+  if (participants && method === 'GET') {
+    return listParticipants(db, participants[1]);
+  }
+  const attendance = path.match(/^\/registrations\/(\d+)\/attendance$/);
+  if (attendance && method === 'POST') {
+    return changeAttendance(db, attendance[1], body.attended);
   }
   const registrationChange = path.match(/^\/events\/(\d+)\/register$/);
   if (registrationChange && ['POST', 'DELETE'].includes(method)) {

@@ -1,3 +1,4 @@
+import AttendanceModal from './AttendanceModal.jsx';
 import EventosSupabase from './EventosSupabase.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -131,7 +132,7 @@ function App() {
     [selected, setSelected] = useState(null),
     [ticket, setTicket] = useState(null);
   const [form, setForm] = useState(null),
-    [participants, setParticipants] = useState(null);
+    [attendanceEvent, setAttendanceEvent] = useState(null);
   const [search, setSearch] = useState(''),
     [category, setCategory] = useState('all'),
     [tab, setTab] = useState('available'),
@@ -181,7 +182,7 @@ function App() {
       setSelected(null);
       setTicket(null);
       setForm(null);
-      setParticipants(null);
+      setAttendanceEvent(null);
       setConfirmAction(null);
       notify('Tu sesión terminó. Vuelve a entrar al SIM demo.', 'error');
     };
@@ -318,13 +319,6 @@ function App() {
   const getTicket = async (event) => {
     try {
       setTicket(await api(`/registrations/${event.registration.id}/ticket`));
-    } catch (e) {
-      notify(e.message, 'error');
-    }
-  };
-  const openParticipants = async (event) => {
-    try {
-      setParticipants({ event, rows: await api(`/events/${event.id}/participants`) });
     } catch (e) {
       notify(e.message, 'error');
     }
@@ -706,7 +700,7 @@ function App() {
                           <div className="management-actions">
                             <button
                               className="button secondary"
-                              onClick={() => openParticipants(event)}
+                              onClick={() => setAttendanceEvent(event)}
                             >
                               <Users size={18} />
                               Asistencia
@@ -981,64 +975,14 @@ function App() {
           />
         )}
       </Modal>
-      <Modal
-        open={!!participants}
-        onClose={() => setParticipants(null)}
-        title="Lista de participantes"
-        className="participants-modal"
-      >
-        {participants && (
-          <>
-            <div className="eyebrow">CONTROL DE ASISTENCIA</div>
-            <h2>{participants.event.title}</h2>
-            <p className="muted">
-              {participants.rows.filter((r) => r.status === 'ACTIVA').length} personas inscritas ·
-              Marca su llegada al evento.
-            </p>
-            <button className="button secondary" onClick={() => downloadCsv(participants)}>
-              <DownloadSimple size={18} />
-              Exportar lista CSV
-            </button>
-            <div className="attendees">
-              {participants.rows
-                .filter((r) => r.status === 'ACTIVA')
-                .map((row) => (
-                  <div className="attendee" key={row.id}>
-                    <div className="avatar">{row.name[0]}</div>
-                    <div>
-                      <strong>{row.name}</strong>
-                      <span>
-                        {row.control} · {row.folio}
-                      </span>
-                    </div>
-                    <label className="attendance-check">
-                      <input
-                        type="checkbox"
-                        checked={!!row.attended}
-                        disabled={busy || !participants.event.requiresAttendance}
-                        onChange={async (e) => {
-                          const result = await act(
-                            () =>
-                              api(`/registrations/${row.id}/attendance`, {
-                                method: 'POST',
-                                body: { attended: e.target.checked },
-                              }),
-                            'Asistencia actualizada',
-                          );
-                          if (result) openParticipants(participants.event);
-                        }}
-                      />
-                      Presente
-                    </label>
-                  </div>
-                ))}
-              {!participants.rows.filter((r) => r.status === 'ACTIVA').length && (
-                <p className="muted">Aún no hay personas inscritas.</p>
-              )}
-            </div>
-          </>
-        )}
-      </Modal>
+      {attendanceEvent && (
+        <AttendanceModal
+          key={attendanceEvent.id}
+          Modal={Modal}
+          event={attendanceEvent}
+          onClose={() => setAttendanceEvent(null)}
+        />
+      )}
       <Modal
         open={!!confirmAction}
         onClose={() => setConfirmAction(null)}
@@ -2090,29 +2034,6 @@ function downloadTicket(data) {
     `<!doctype html><html lang="es"><meta charset="utf-8"><title>Ficha SGEU ${escapeHtml(data.folio)}</title><style>body{font-family:Arial,sans-serif;max-width:640px;margin:60px auto;padding:30px;color:#14234f;border:2px solid #243c8f}h1{font-size:30px}dt{color:#65708a;margin-top:20px}dd{margin:5px 0;font-size:18px}strong{font-size:23px}footer{border-top:1px dashed #999;margin-top:30px;padding-top:20px;font-size:13px}@media print{body{margin:0}}</style><h3>SGEU · TEC DE MORELIA</h3><h1>${escapeHtml(e.title)}</h1><dl><dt>Estudiante</dt><dd>${escapeHtml(s.name)} · ${escapeHtml(s.control)}</dd><dt>Fecha y horario</dt><dd>${escapeHtml(e.date)} · ${escapeHtml(e.startTime)} — ${escapeHtml(e.endTime)}</dd><dt>Lugar</dt><dd>${escapeHtml(e.location)}</dd><dt>Folio de inscripción</dt><dd><strong>${escapeHtml(data.folio)}</strong></dd></dl><footer>Presenta este folio para registrar tu asistencia.<br>${ticketKind}. La inscripción no acredita asistencia.<br>Puedes imprimir esta ficha o guardarla como PDF desde tu navegador.</footer></html>`,
     'text/html;charset=utf-8',
     `Ficha-SGEU-${data.folio}.html`,
-  );
-}
-function downloadCsv({ event, rows }) {
-  const cell = (v) =>
-    `"${String(v ?? '')
-      .replace(/^[=+@\-]/, "'")
-      .replaceAll('"', '""')}"`;
-  saveFile(
-    '\uFEFF' +
-      [
-        ['Nombre', 'Control', 'Folio', 'Estado', 'Asistencia'],
-        ...rows.map((r) => [
-          r.name,
-          r.control,
-          r.folio,
-          r.status,
-          r.attended ? 'Presente' : 'Sin registrar',
-        ]),
-      ]
-        .map((row) => row.map(cell).join(','))
-        .join('\r\n'),
-    'text/csv;charset=utf-8',
-    `Participantes-${event.id}.csv`,
   );
 }
 createRoot(document.getElementById('root')).render(

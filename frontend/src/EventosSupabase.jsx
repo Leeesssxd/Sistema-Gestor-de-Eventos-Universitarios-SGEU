@@ -1,3 +1,5 @@
+import AttendanceModal from './AttendanceModal.jsx';
+import { changeAttendance, listParticipants } from './services/portal-api';
 import AdministracionEventos from './AdministracionEventos.jsx';
 import React, { useEffect, useState } from 'react';
 import {
@@ -15,6 +17,8 @@ import { createClient } from '@supabase/supabase-js';
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const db = url && key ? createClient(url, key) : null;
+const loadParticipants = (eventId) => listParticipants(db, eventId);
+const saveAttendance = (registrationId, attended) => changeAttendance(db, registrationId, attended);
 const columns = {
   title: 'nombre',
   description: 'descripcion',
@@ -51,6 +55,7 @@ export default function EventosSupabase({ EventForm, Welcome, Modal, imageSrc, s
   const [meta, setMeta] = useState({ categories: [], spaces: [] });
   const [events, setEvents] = useState([]);
   const [form, setForm] = useState(null);
+  const [attendanceEvent, setAttendanceEvent] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [notices, setNotices] = useState([]);
@@ -99,6 +104,7 @@ export default function EventosSupabase({ EventForm, Welcome, Modal, imageSrc, s
     setFilter('Todos');
     setProfile(null);
     setForm(null);
+    setAttendanceEvent(null);
     setEvents([]);
     setNotices([]);
     if (!uid) return;
@@ -351,63 +357,72 @@ export default function EventosSupabase({ EventForm, Welcome, Modal, imageSrc, s
                           {meta.spaces.find((s) => s.id === event.spaceId)?.name}
                         </p>
                       </div>
-                      {manager &&
-                        (profile.rol_id === 3 || event.organizerId === uid) &&
-                        !['CANCELADA', 'FINALIZADA'].includes(event.status) && (
-                          <div className="portal-actions">
-                            <button
-                              className="button secondary"
-                              disabled={busy}
-                              onClick={() => setForm(event)}
-                            >
-                              Editar
-                            </button>
-                            {event.status === 'BORRADOR' && (
+                      {manager && (profile.rol_id === 3 || event.organizerId === uid) && (
+                        <div className="portal-actions">
+                          <button
+                            className="button secondary"
+                            disabled={busy}
+                            onClick={() => setAttendanceEvent(event)}
+                          >
+                            Asistencia
+                          </button>
+                          {!['CANCELADA', 'FINALIZADA'].includes(event.status) && (
+                            <>
                               <button
-                                className="button primary"
+                                className="button secondary"
                                 disabled={busy}
-                                onClick={() =>
-                                  run(() =>
-                                    mutate(
-                                      db
-                                        .from('actividades')
-                                        .update({ estado: 'PUBLICADA' })
-                                        .eq('id', event.id),
-                                    ),
-                                  )
-                                }
+                                onClick={() => setForm(event)}
                               >
-                                Publicar
+                                Editar
                               </button>
-                            )}
-                            <button
-                              className="button secondary"
-                              disabled={busy}
-                              onClick={() => {
-                                const draft = event.status === 'BORRADOR';
-                                if (
-                                  window.confirm(
-                                    (draft ? '¿Eliminar el borrador ' : '¿Cancelar el evento ') +
-                                      event.title +
-                                      '?',
+                              {event.status === 'BORRADOR' && (
+                                <button
+                                  className="button primary"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    run(() =>
+                                      mutate(
+                                        db
+                                          .from('actividades')
+                                          .update({ estado: 'PUBLICADA' })
+                                          .eq('id', event.id),
+                                      ),
+                                    )
+                                  }
+                                >
+                                  Publicar
+                                </button>
+                              )}
+                              <button
+                                className="button secondary"
+                                disabled={busy}
+                                onClick={() => {
+                                  const draft = event.status === 'BORRADOR';
+                                  if (
+                                    window.confirm(
+                                      (draft ? '¿Eliminar el borrador ' : '¿Cancelar el evento ') +
+                                        event.title +
+                                        '?',
+                                    )
                                   )
-                                )
-                                  run(() =>
-                                    mutate(
-                                      (draft
-                                        ? db.from('actividades').delete()
-                                        : db.from('actividades').update({ estado: 'CANCELADA' })
-                                      ).eq('id', event.id),
-                                    ),
-                                  );
-                              }}
-                            >
-                              {event.status === 'BORRADOR'
-                                ? 'Eliminar borrador'
-                                : 'Cancelar evento'}
-                            </button>
-                          </div>
-                        )}
+                                    run(() =>
+                                      mutate(
+                                        (draft
+                                          ? db.from('actividades').delete()
+                                          : db.from('actividades').update({ estado: 'CANCELADA' })
+                                        ).eq('id', event.id),
+                                      ),
+                                    );
+                                }}
+                              >
+                                {event.status === 'BORRADOR'
+                                  ? 'Eliminar borrador'
+                                  : 'Cancelar evento'}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
                     </article>
                   ))}
                 </div>
@@ -425,6 +440,16 @@ export default function EventosSupabase({ EventForm, Welcome, Modal, imageSrc, s
           </>
         )}
       </div>
+      {attendanceEvent && (
+        <AttendanceModal
+          key={attendanceEvent.id}
+          Modal={Modal}
+          event={attendanceEvent}
+          onClose={() => setAttendanceEvent(null)}
+          loadParticipants={loadParticipants}
+          saveAttendance={saveAttendance}
+        />
+      )}
       <footer className="portal-footer">Instituto Tecnológico de Morelia · SIM</footer>
     </main>
   );

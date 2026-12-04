@@ -1208,7 +1208,6 @@ function Welcome({ busy, onStart, onLogin, message }) {
   const [role, setRole] = useState('ESTUDIANTE');
   const [username, setUsername] = useState(''),
     [password, setPassword] = useState('');
-  const requiresEmail = Boolean(onLogin) || portalConnected;
   return (
     <div className={onLogin ? 'sim-login-page portal-login' : 'sim-login-page'}>
       <main className={onLogin ? 'sim-login-layout eventos-login-layout' : 'sim-login-layout'}>
@@ -1267,15 +1266,15 @@ function Welcome({ busy, onStart, onLogin, message }) {
             )}
             <label htmlFor="demo-username">
               <User size={21} weight="fill" />
-              {requiresEmail ? 'Correo:' : 'Usuario:'}
+              {onLogin ? 'Correo institucional' : 'Usuario:'}
             </label>
             <input
               id="demo-username"
-              name={requiresEmail ? 'email' : 'demo-user'}
-              type={requiresEmail ? 'email' : 'text'}
-              required={requiresEmail}
-              autoComplete={requiresEmail ? 'username' : 'off'}
-              placeholder={requiresEmail ? 'Correo electrónico' : 'Ejemplo: 26120000'}
+              name="demo-user"
+              type={onLogin ? 'email' : 'text'}
+              required={!!onLogin}
+              autoComplete={onLogin ? 'username' : 'off'}
+              placeholder={onLogin ? 'Correo electrónico' : 'Ejemplo: 26120000'}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
@@ -1287,8 +1286,8 @@ function Welcome({ busy, onStart, onLogin, message }) {
               id="demo-password"
               name="demo-password"
               type="password"
-              required={requiresEmail}
-              autoComplete={requiresEmail ? 'current-password' : 'off'}
+              required={!!onLogin}
+              autoComplete={onLogin ? 'current-password' : 'off'}
               placeholder="Contraseña"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -1299,8 +1298,6 @@ function Welcome({ busy, onStart, onLogin, message }) {
             </button>
             {onLogin ? (
               <p role="status">{message}</p>
-            ) : portalConnected ? (
-              <small>Usa tu cuenta de demostración del SGEU.</small>
             ) : (
               <small>
                 Demostración local. Acepta cualquier usuario y contraseña; no uses tus credenciales
